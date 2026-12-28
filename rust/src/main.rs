@@ -72,7 +72,7 @@ fn uci() {
         let mut it = line.split_whitespace();
         match it.next() {
             Some("uci") => println!(
-                "id name Quanta 2.0 (Rust)\nid author Youssef Eletreby\noption name Hash type spin default 16 min 1 max 65536\n\
+                "id name Quanta 2.1 (Rust)\nid author Youssef Eletreby\noption name Hash type spin default 16 min 1 max 65536\n\
                  option name Threads type spin default 1 min 1 max 256\noption name Move Overhead type spin default 20 min 0 max 5000\nuciok"
             ),
             Some("isready") => println!("readyok"),

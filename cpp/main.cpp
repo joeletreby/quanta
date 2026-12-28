@@ -125,7 +125,7 @@ int main(int argc, char** argv) {
         std::string t;
         in >> t;
         if (t == "uci") {
-            std::puts("id name Quanta 2.0\nid author Youssef Eletreby\n"
+            std::puts("id name Quanta 2.1\nid author Youssef Eletreby\n"
                       "option name Hash type spin default 16 min 1 max 65536\n"
                       "option name Threads type spin default 1 min 1 max 256\n"
                       "option name Move Overhead type spin default 20 min 0 max 5000\n"

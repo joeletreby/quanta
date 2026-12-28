@@ -75,7 +75,12 @@ void Stack::reset(const Position& p) {
 // Applies the listed changes in blocks that fit in registers, so each block is loaded and stored once.
 static void apply(const Row& from, Row& to, const std::int16_t* const* add, int na, const std::int16_t* const* sub, int ns) {
     typedef std::int16_t Vec __attribute__((vector_size(64)));
-    constexpr int LANES = 32, BLOCK = 8;
+    #ifdef __AVX512BW__
+    constexpr int REGISTERS = 12;
+#else
+    constexpr int REGISTERS = 4;
+#endif
+    constexpr int LANES = 32, BLOCK = HIDDEN % (LANES * REGISTERS) == 0 ? REGISTERS : 4;
     for (int i = 0; i < HIDDEN; i += LANES * BLOCK) {
         Vec r[BLOCK];
         for (int j = 0; j < BLOCK; ++j) r[j] = reinterpret_cast<const Vec*>(from.v + i)[j];

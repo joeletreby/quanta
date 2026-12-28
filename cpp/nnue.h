@@ -6,7 +6,7 @@
 #include <string>
 
 #ifndef HIDDEN_SIZE
-#define HIDDEN_SIZE 256
+#define HIDDEN_SIZE 384
 #endif
 #ifndef THREATS
 #define THREATS 1

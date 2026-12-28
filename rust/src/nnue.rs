@@ -1,9 +1,9 @@
-//! Neural-network evaluation: (3072 -> 256) x 2 -> 8 output buckets, squared clipped ReLU.
+//! Neural-network evaluation: (3072 -> 384) x 2 -> 8 output buckets, squared clipped ReLU.
 //! Inputs are piece, square and whether the piece is attacked and defended.
 //! Each side sees the board from its own point of view, mirrored so its king is on files a-d.
 use crate::position::{Position, Squares, MAX_PLY};
 
-pub const HIDDEN: usize = 256;
+pub const HIDDEN: usize = 384;
 const STATES: usize = 4;
 const INPUTS: usize = 768 * STATES;
 const BUCKETS: usize = 8;

@@ -1,6 +1,6 @@
 # Research log
 
-The experiments behind version 2. Unless marked otherwise, matches used 5,000 positions a move, so they measure judgement and not speed. The ± is a 95% range.
+The experiments behind versions 2.0 and 2.1. Unless marked otherwise, matches used 5,000 positions a move, so they measure judgement and not speed. The ± is a 95% range.
 
 ## The question
 
@@ -21,8 +21,14 @@ Why did version 1 stop improving? Its error on games it had not seen stopped fal
 | Using all rounds but the first | same | +59 ± 18 | Yes |
 | Look-ahead 0.6 with 5% of the game result | same | +67 ± 18 | Yes |
 | 10 million more positions from the tuned engine | the tuned engine | +39 ± 21 | Yes |
+| 9.8 million more positions from version 2.0 | version 2.0 | +40 ± 18 | Yes |
+| The same, with a higher final learning rate and averaged weights | version 2.0 | +29 ± 19, no better than without | No |
+| 384 units a side, not 256 | the +40 network | +32 ± 19 | Yes |
+| Both kept changes, on the clock over 640 games | version 2.0 | +51 ± 19 | Yes, version 2.1 |
 
 Lesson: the network that best predicted game results was not the one that played best. Only matches settled it.
+
+What pointed to a wider network: with 48 million positions, the 256-unit network's error was 0.00284 on training games and 0.00298 on unseen ones. The gap had almost closed, so it was no longer memorising and had room to grow.
 
 ## Search
 
@@ -37,8 +43,8 @@ Attack-aware inputs first cut the search speed by about 40%. Updating from the d
 ## Next ideas, most promising first
 
 1. More games. Every extra round has helped, so the engine is still short of data.
-2. A larger hidden layer, once there are about 100 million positions.
+2. 512 units a side. The step to 384 paid off at 48 million positions, sooner than expected.
 3. Inputs for which piece attacks which, instead of only "attacked".
 4. Tuning again at longer thinking times.
 5. A second small network that suggests which moves to search first, trained on the moves self-play chose.
-6. Speeding up the Rust version, which searches about a quarter fewer positions a second than the C++ one.
+6. Speeding up the Rust version, which searches about 30% fewer positions a second than the C++ one.

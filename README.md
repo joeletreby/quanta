@@ -6,20 +6,26 @@ Both versions search exactly the same positions. An automatic test checks that t
 
 ## Strength
 
-**About 3,170 Elo** on Stockfish 17's own strength setting (`UCI_Elo`), one thread each:
+**About 3,180 Elo, give or take 30,** on Stockfish 17's own strength setting (`UCI_Elo`), one thread each. Version 2.1's matches:
+
+| Opponent | Games | Quanta won | Drew | Lost | Difference |
+| --- | --- | --- | --- | --- | --- |
+| Quanta 2.0 | 640 | 211 | 312 | 117 | +51 ± 19 |
+| Stockfish 17 limited to 3190, its highest limit | 520 | 208 | 95 | 217 | -6 ± 28 |
+
+Version 2.0's matches, not yet repeated:
 
 | Opponent | Games | Quanta won | Drew | Lost | Difference |
 | --- | --- | --- | --- | --- | --- |
 | Quanta 1.0 | 240 | 152 | 67 | 21 | +213 ± 40 |
-| Stockfish 17 limited to 3190, its highest limit | 120 | 43 | 27 | 50 | -20 ± 58 |
 | Stockfish 17 with a tenth of Quanta's positions a move | 204 | 101 | 35 | 68 | +57 ± 41 |
 | Stockfish 17, full strength | 100 | 1 | 12 | 87 | far behind |
 
-Except for the third row, these were fast games of one to three seconds plus a small increment. This is an estimate, not an official rating.
+Except for the row with a tenth of the positions, these were fast games of one to three seconds plus a small increment. This is an estimate, not an official rating.
 
 ## How it learned
 
-The first version knew only piece values and a mild pull to the centre. It played itself, a small network learned from those games, and the stronger engine played the next round. No human games and no other engine's evaluations were used. Six rounds gave about 40 million positions in roughly five hours on two CPU cores.
+The first version knew only piece values and a mild pull to the centre. It played itself, a small network learned from those games, and the stronger engine played the next round. No human games and no other engine's evaluations were used. Seven rounds gave about 50 million positions in roughly six hours on two CPU cores.
 
 Version 2 came from asking why version 1 stopped improving. It was memorising its games: training longer made it weaker. Three changes fixed that.
 
@@ -27,13 +33,15 @@ Version 2 came from asking why version 1 stopped improving. It was memorising it
 2. **Seeing attacks, with shared knowledge.** Inputs say whether each piece is attacked and defended, a small cousin of Stockfish 18's threat inputs. Copied directly, this overfitted. So each input's weights are a sum of broader parts, such as the piece's rank, file and attack state, and rare cases borrow from common ones.
 3. **Tuning itself.** The engine plays thousands of tiny matches against slightly changed copies of itself and moves 49 search settings toward whatever wins (SPSA).
 
+Version 2.1 added another round of games and a wider network: 384 units a side, not 256.
+
 [RESEARCH.md](RESEARCH.md) lists the experiments, including the ones that failed.
 
 ## What is inside
 
 - **Board:** bitboards with magic lookups, checked against six standard move-count tests.
 - **Search:** principal variation search with a shared hash table, null-move pruning, late move reductions, singular extensions, ProbCut, static exchange evaluation, several move histories and evaluation correction. It can use several threads.
-- **Evaluation:** a (3,072 → 256) × 2 → 8-bucket network, stored as integers and updated by the difference between two boards.
+- **Evaluation:** a (3,072 → 384) × 2 → 8-bucket network, stored as integers and updated by the difference between two boards.
 - **Trainer:** a small CPU trainer in C++, with no machine learning library.
 
 ## Run it
@@ -59,7 +67,7 @@ make train
 
 ## Limits
 
-- The network is small and saw about 38 million positions. Leading engines train on billions, and that is most of the gap.
+- The network is small and saw about 48 million positions. Leading engines train on billions, and that is most of the gap.
 - Settings were tuned on very short games, which may not suit long ones. Leading engines test each change over tens of thousands of games.
 - It has no endgame tablebases and does not play Chess960.
 - The Rust version currently searches fewer positions per second than the C++ one, so C++ is stronger at fast time controls.
